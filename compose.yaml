@@ -1,6 +1,20 @@
 services:
     server_directory:
         build: server_directory/
-        restart: always
+        container_name: server-directory
+        restart: unless-stopped
         ports:
             - "80:80"
+    sonarr:
+        image: lscr.io/linuxserver/sonarr:latest
+        container_name: sonarr
+        restart: unless-stopped
+        environment:
+            - PUID=1000
+            - PGID=1000
+            - TZ=Etc/UTC
+        volumes:
+            - ${SERVICE_DATA_DIR:?}/sonarr:/config
+            - ${SERVICE_MEDIA_DIR:?}:/media
+        ports:
+            - 8989:8989

@@ -6,12 +6,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <style type="text/css">
+        a {
+            cursor: pointer;
+        }
+    </style>
+    <script type="text/javascript">
+        function redirect(port) {
+            window.location.href = `${window.location.protocol}//${window.location.hostname}:${port}/`;
+        }
+    </script>
     <title>Server Directory</title>
 </head>
 
 <body>
-    <main class="container">
+    <header class="container">
         <h1>Server Directory</h1>
+    </header>
+    <main class="container">
+        <p>
+            <img src="https://sonarr.tv/img/logo.png" />
+            <a onclick="redirect(8989);">Sonarr</a>
+        </p>
     </main>
 </body>
 
