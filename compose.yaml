@@ -1,0 +1,6 @@
+services:
+    server_directory:
+        build: server_directory/
+        restart: always
+        ports:
+            - "80:80"
