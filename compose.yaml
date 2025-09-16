@@ -10,8 +10,8 @@ services:
         container_name: sonarr
         restart: unless-stopped
         environment:
-            - PUID=1000
-            - PGID=1000
+            - PUID=${SERVICE_MEDIA_UID:?}
+            - PGID=${SERVICE_MEDIA_GID:?}
             - TZ=Etc/UTC
         volumes:
             - ${SERVICE_DATA_DIR:?}/sonarr:/config
