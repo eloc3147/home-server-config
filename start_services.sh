@@ -1,5 +1,5 @@
 #!/bin/bash
 set -eu
 
-echo "Starting services"
+docker compose build
 docker compose up -d

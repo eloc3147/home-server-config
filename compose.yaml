@@ -1,20 +1,65 @@
 services:
-    server_directory:
-        build: server_directory/
+    server-directory:
+        build: ${HSC_SRC_DIR:?}/server_directory/
         container_name: server-directory
         restart: unless-stopped
+        stop_grace_period: 5s
         ports:
-            - "80:80"
+            - 80:80
+    unifi:
+        image: lscr.io/linuxserver/unifi-network-application:9.4.19
+        container_name: unifi
+        restart: unless-stopped
+        stop_grace_period: 200s
+        environment:
+            - PUID=${HSC_SERVICE_UID:?}
+            - PGID=${HSC_SERVICE_GID:?}
+            - TZ=Etc/UTC
+            - MONGO_USER=unifi
+            - MONGO_PASS=${HSC_UNIFI_MONGODB_PASS:?}
+            - MONGO_HOST=unifi-db
+            - MONGO_PORT=27017
+            - MONGO_DBNAME=unifi
+            - MONGO_AUTHSOURCE=admin
+        volumes:
+            - ${HSC_DATA_DIR:?}/unifi:/config
+        ports:
+            - 8443:8443 # Web UI
+            - 3478:3478/udp # STUN
+            - 10001:10001/udp # AP Discovery
+            - 8080:8080 # Device comms
+            - 1900:1900/udp # `Make controller discoverable on L2 network` feature
+            - 8843:8843 # Guest portal HTTPS
+            - 8880:8880 # Guest portal HTTP
+            - 6789:6789 # Mobile throughput testing
+    unifi-db:
+        image: docker.io/mongo:8.0
+        container_name: unifi-db
+        restart: unless-stopped
+        stop_grace_period: 200s
+        environment:
+            - MONGO_INITDB_ROOT_USERNAME=root
+            - MONGO_INITDB_ROOT_PASSWORD=${HSC_UNIFI_MONGODB_PASS:?}
+            - MONGO_USER=unifi
+            - MONGO_PASS=${HSC_UNIFI_MONGODB_PASS:?}
+            - MONGO_DBNAME=unifi
+            - MONGO_AUTHSOURCE=admin
+        volumes:
+            - ${HSC_DATA_DIR:?}/unifi_db:/data/db
+            - ${HSC_SRC_DIR:?}/unifi_db/init_mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro
+        ports:
+            - 27017:27017
     sonarr:
         image: lscr.io/linuxserver/sonarr:latest
         container_name: sonarr
         restart: unless-stopped
+        stop_grace_period: 60s
         environment:
-            - PUID=${SERVICE_MEDIA_UID:?}
-            - PGID=${SERVICE_MEDIA_GID:?}
+            - PUID=${HSC_SERVICE_UID:?}
+            - PGID=${HSC_SERVICE_GID:?}
             - TZ=Etc/UTC
         volumes:
-            - ${SERVICE_DATA_DIR:?}/sonarr:/config
-            - ${SERVICE_MEDIA_DIR:?}:/media
+            - ${HSC_DATA_DIR:?}/sonarr:/config
+            - ${HSC_MEDIA_DIR:?}:/media
         ports:
-            - 8989:8989
+            - 9091:8989
