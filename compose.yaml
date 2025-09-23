@@ -49,6 +49,32 @@ services:
             - ${HSC_SRC_DIR:?}/unifi_db/init_mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro
         ports:
             - 27017:27017
+    qbittorrent:
+        image: qbittorrentofficial/qbittorrent-nox:5.1.2-2
+        container_name: qbittorrent
+        restart: unless-stopped
+        stop_grace_period: 60s
+        environment:
+            - PUID=${HSC_SERVICE_UID:?}
+            - PGID=${HSC_SERVICE_GID:?}
+            - QBT_LEGAL_NOTICE=confirm
+            - QBT_VERSION=5.1.2-2
+            - QBT_TORRENTING_PORT=28139
+            - QBT_WEBUI_PORT=9090
+            - TZ=Etc/UTC
+        ports:
+            # Torrent traffic
+            - 28139:28139/tcp
+            - 28139:28139/udp
+            # WebUI
+            - 9090:9090/tcp
+        read_only: false
+        tmpfs:
+            - /tmp
+        tty: true
+        volumes:
+            - ${HSC_DATA_DIR:?}/qbittorrent:/config
+            - ${HSC_MEDIA_DIR:?}:/media
     sonarr:
         image: lscr.io/linuxserver/sonarr:latest
         container_name: sonarr
