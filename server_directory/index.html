@@ -11,11 +11,6 @@
             cursor: pointer;
         }
     </style>
-    <script type="text/javascript">
-        function redirect(port) {
-            window.location.href = `${window.location.protocol}//${window.location.hostname}:${port}/`;
-        }
-    </script>
     <title>Server Directory</title>
 </head>
 
@@ -24,18 +19,22 @@
         <h1>Server Directory</h1>
     </header>
     <main class="container">
-        <p>
-            <a onclick="redirect(8443);">Unifi</a>
-        </p>
-        <p>
-            <a onclick="redirect(9090);">Deluge</a>
-        </p>
-        <p>
-            <a onclick="redirect(9091);">Prowlarr</a>
-        </p>
-        <p>
-            <a onclick="redirect(9092);">Sonarr</a>
-        </p>
+        <hgroup>
+            <h3><a href="https://beta:8443/">Unifi</a></h3>
+            <p>Network Managment</p>
+        </hgroup>
+        <hgroup>
+            <h3><a href="http://beta:9090/">qBittorrent</a></h3>
+            <p>Torrent Client</p>
+        </hgroup>
+        <hgroup>
+            <h3><a href="http://beta:9091/">Prowlarr</a></h3>
+            <p>API Gateway for Torrent Trackers</p>
+        </hgroup>
+        <hgroup>
+            <h3><a href="http://beta:9092/">Sonarr</a></h3>
+            <p>TV Show Downloader</p>
+        </hgroup>
     </main>
 </body>
 
