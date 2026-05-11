@@ -116,3 +116,27 @@ services:
             - ${HSC_MEDIA_DIR:?}:/media
         ports:
             - 9093:7878
+    money-grafana:
+        image: grafana/grafana:nightly
+        container_name: money-grafana
+        restart: unless-stopped
+        stop_grace_period: 60s
+        user: ${HSC_SERVICE_UID:?}
+        environment:
+            - GF_FEATURE_TOGGLES_ENABLE=provisioning
+        volumes:
+            - "${HSC_DATA_DIR:?}/money_grafana:/var/lib/grafana"
+        ports:
+            - "9094:3000"
+    money-db:
+        image: postgres:18.0-alpine
+        container_name: money-db
+        restart: unless-stopped
+        stop_grace_period: 60s
+        environment:
+            - POSTGRES_USER=${MONEY_DB_USER?}
+            - POSTGRES_PASSWORD=${MONEY_DB_PASS?}
+        volumes:
+            - "${HSC_DATA_DIR:?}/money_db:/var/lib/postgresql/18/docker"
+        ports:
+            - "9095:5432"
