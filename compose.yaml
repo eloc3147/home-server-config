@@ -7,7 +7,7 @@ services:
         ports:
             - 80:80
     unifi:
-        image: lscr.io/linuxserver/unifi-network-application:9.4.19
+        image: lscr.io/linuxserver/unifi-network-application:10.4.57
         container_name: unifi
         restart: unless-stopped
         stop_grace_period: 200s
@@ -140,3 +140,21 @@ services:
             - "${HSC_DATA_DIR:?}/money_db:/var/lib/postgresql/18/docker"
         ports:
             - "9095:5432"
+    plex:
+        image: plexinc/pms-docker:plexpass
+        container_name: plex
+        restart: unless-stopped
+        stop_grace_period: 200s
+        environment:
+            - HOSTNAME=gamma-docker
+            - TZ=Etc/UTC
+            - PLEX_UID=${HSC_SERVICE_UID:?}
+            - PLEX_GID=${HSC_SERVICE_GID:?}
+        volumes:
+            - "${HSC_DATA_DIR:?}/plex:/config"
+            - "${HSC_MEDIA_DIR:?}:/media"
+        ports:
+            - 32400:32400 # TCP Main media server webui and content delivery
+            - 1900:1900 # UDP DLNA
+            - 32469:32469 # TCP DLNA
+            - 8324:8324 # TCP Plex Roku
