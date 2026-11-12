@@ -49,73 +49,6 @@ services:
             - ${HSC_SRC_DIR:?}/unifi_db/init_mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro
         ports:
             - 27017:27017
-    qbittorrent:
-        image: qbittorrentofficial/qbittorrent-nox:5.1.2-2
-        container_name: qbittorrent
-        restart: unless-stopped
-        stop_grace_period: 60s
-        environment:
-            - PUID=${HSC_SERVICE_UID:?}
-            - PGID=${HSC_SERVICE_GID:?}
-            - QBT_LEGAL_NOTICE=confirm
-            - QBT_VERSION=5.1.2-2
-            - QBT_TORRENTING_PORT=28139
-            - QBT_WEBUI_PORT=9090
-            - TZ=Etc/UTC
-        ports:
-            # Torrent traffic
-            - 28139:28139/tcp
-            - 28139:28139/udp
-            # WebUI
-            - 9090:9090/tcp
-        read_only: false
-        tmpfs:
-            - /tmp
-        tty: true
-        volumes:
-            - ${HSC_DATA_DIR:?}/qbittorrent:/config
-            - ${HSC_MEDIA_DIR:?}:/media
-    prowlarr:
-        image: lscr.io/linuxserver/prowlarr:2.0.5
-        container_name: prowlarr
-        restart: unless-stopped
-        stop_grace_period: 60s
-        environment:
-            - PUID=${HSC_SERVICE_UID:?}
-            - PGID=${HSC_SERVICE_GID:?}
-            - TZ=Etc/UTC
-        volumes:
-            - ${HSC_DATA_DIR:?}/prowlarr:/config
-        ports:
-            - 9091:9696
-    sonarr:
-        image: lscr.io/linuxserver/sonarr:4.0.15
-        container_name: sonarr
-        restart: unless-stopped
-        stop_grace_period: 60s
-        environment:
-            - PUID=${HSC_SERVICE_UID:?}
-            - PGID=${HSC_SERVICE_GID:?}
-            - TZ=Etc/UTC
-        volumes:
-            - ${HSC_DATA_DIR:?}/sonarr:/config
-            - ${HSC_MEDIA_DIR:?}:/media
-        ports:
-            - 9092:8989
-    radarr:
-        image: lscr.io/linuxserver/radarr:5.27.5
-        container_name: radarr
-        restart: unless-stopped
-        stop_grace_period: 60s
-        environment:
-            - PUID=${HSC_SERVICE_UID:?}
-            - PGID=${HSC_SERVICE_GID:?}
-            - TZ=Etc/UTC
-        volumes:
-            - ${HSC_DATA_DIR:?}/radarr:/config
-            - ${HSC_MEDIA_DIR:?}:/media
-        ports:
-            - 9093:7878
     money-grafana:
         image: grafana/grafana:nightly
         container_name: money-grafana
@@ -141,20 +74,106 @@ services:
         ports:
             - "9095:5432"
     plex:
-        image: plexinc/pms-docker:plexpass
+        image: lscr.io/linuxserver/plex:latest
         container_name: plex
         restart: unless-stopped
         stop_grace_period: 200s
         environment:
-            - HOSTNAME=gamma-docker
+            - PUID=1000
+            - PGID=1000
             - TZ=Etc/UTC
+            - VERSION=latest
             - PLEX_UID=${HSC_SERVICE_UID:?}
             - PLEX_GID=${HSC_SERVICE_GID:?}
+            - HOSTNAME=gamma-docker
+            - NVIDIA_VISIBLE_DEVICES=all
+            - NVIDIA_DRIVER_CAPABILITIES=all
         volumes:
             - "${HSC_DATA_DIR:?}/plex:/config"
-            - "${HSC_MEDIA_DIR:?}:/media"
+            - "media:/media"
         ports:
             - 32400:32400 # TCP Main media server webui and content delivery
             - 1900:1900 # UDP DLNA
             - 32469:32469 # TCP DLNA
             - 8324:8324 # TCP Plex Roku
+        deploy:
+            resources:
+                reservations:
+                    devices:
+                        - driver: nvidia
+                          count: all
+                          capabilities: [video, compute, utility]
+    prowlarr:
+        image: lscr.io/linuxserver/prowlarr:2.0.5
+        container_name: prowlarr
+        restart: unless-stopped
+        stop_grace_period: 60s
+        environment:
+            - PUID=${HSC_SERVICE_UID:?}
+            - PGID=${HSC_SERVICE_GID:?}
+            - TZ=Etc/UTC
+        volumes:
+            - ${HSC_DATA_DIR:?}/prowlarr:/config
+        ports:
+            - 9091:9696
+    sonarr:
+        image: lscr.io/linuxserver/sonarr:4.0.15
+        container_name: sonarr
+        restart: unless-stopped
+        stop_grace_period: 60s
+        environment:
+            - PUID=${HSC_SERVICE_UID:?}
+            - PGID=${HSC_SERVICE_GID:?}
+            - TZ=Etc/UTC
+        volumes:
+            - ${HSC_DATA_DIR:?}/sonarr:/config
+            - "media:/media"
+        ports:
+            - 9092:8989
+    radarr:
+        image: lscr.io/linuxserver/radarr:5.27.5
+        container_name: radarr
+        restart: unless-stopped
+        stop_grace_period: 60s
+        environment:
+            - PUID=${HSC_SERVICE_UID:?}
+            - PGID=${HSC_SERVICE_GID:?}
+            - TZ=Etc/UTC
+        volumes:
+            - ${HSC_DATA_DIR:?}/radarr:/config
+            - "media:/media"
+        ports:
+            - 9093:7878
+    qbittorrent:
+        image: qbittorrentofficial/qbittorrent-nox:5.1.2-2
+        container_name: qbittorrent
+        restart: unless-stopped
+        stop_grace_period: 60s
+        environment:
+            - PUID=${HSC_SERVICE_UID:?}
+            - PGID=${HSC_SERVICE_GID:?}
+            - QBT_LEGAL_NOTICE=confirm
+            - QBT_VERSION=5.1.2-2
+            - QBT_TORRENTING_PORT=28139
+            - QBT_WEBUI_PORT=9090
+            - TZ=Etc/UTC
+        ports:
+            # Torrent traffic
+            - 28139:28139/tcp
+            - 28139:28139/udp
+            # WebUI
+            - 9090:9090/tcp
+        read_only: false
+        tmpfs:
+            - /tmp
+        tty: true
+        volumes:
+            - ${HSC_DATA_DIR:?}/qbittorrent:/config
+            - "media:/media"
+volumes:
+    media:
+        driver: local
+        driver_opts:
+            type: "cifs"
+            device: "//gamma.localdomain/media"
+            o: "addr=gamma.localdomain,username=${HSC_MEDIA_USER:?},password=${HSC_MEDIA_PASS:?},file_mode=0777,dir_mode=0777"
