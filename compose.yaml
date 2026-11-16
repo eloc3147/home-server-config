@@ -49,30 +49,6 @@ services:
             - ${HSC_SRC_DIR:?}/unifi_db/init_mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro
         ports:
             - 27017:27017
-    money-grafana:
-        image: grafana/grafana:nightly
-        container_name: money-grafana
-        restart: unless-stopped
-        stop_grace_period: 60s
-        user: ${HSC_SERVICE_UID:?}
-        environment:
-            - GF_FEATURE_TOGGLES_ENABLE=provisioning
-        volumes:
-            - "${HSC_DATA_DIR:?}/money_grafana:/var/lib/grafana"
-        ports:
-            - "9094:3000"
-    money-db:
-        image: postgres:18.0-alpine
-        container_name: money-db
-        restart: unless-stopped
-        stop_grace_period: 60s
-        environment:
-            - POSTGRES_USER=${MONEY_DB_USER?}
-            - POSTGRES_PASSWORD=${MONEY_DB_PASS?}
-        volumes:
-            - "${HSC_DATA_DIR:?}/money_db:/var/lib/postgresql/18/docker"
-        ports:
-            - "9095:5432"
     plex:
         image: lscr.io/linuxserver/plex:latest
         container_name: plex
